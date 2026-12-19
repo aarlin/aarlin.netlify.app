@@ -19,9 +19,9 @@ const App = ({ Component, pageProps }: AppProps) => {
 					locale: "en_US",
 					images: [
 						{
-							url: "https://aarlin.netlify.com/assets/images/aaron.jpeg",
-							width: 1200,
-							height: 630,
+							url: "https://aarlin.netlify.com/assets/images/aaron.png",
+							width: 400,
+							height: 400,
 							alt: "Aaron Lin",
 							type: "image/png",
 						},

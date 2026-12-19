@@ -9,7 +9,7 @@ const HeroImage = () => {
 				<Box overflow='hidden'>
 					<Image
 						alt='Aaron Lin'
-						src='/assets/images/aaron.jpeg'
+						src='/assets/images/aaron.png'
 						width={224}
 						height={224}
 						borderRadius='10px'
