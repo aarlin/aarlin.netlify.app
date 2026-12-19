@@ -1,6 +1,5 @@
-import { Heading, Stack, Text, VStack } from "@chakra-ui/react";
+import { Heading, Stack, VStack } from "@chakra-ui/react";
 
-import ExternalLink from "@/components/ExternalLink";
 import HeroImage from "@/components/HeroImage";
 import SocialLinks from "./SocialLinks";
 
@@ -24,11 +23,6 @@ const Hero = () => (
 					Hi, I’m Aaron
 				</Heading>
 			</Stack>
-			<Text as='h2' lineHeight='175%'>
-				My current role is a Software Engineer II at{" "}
-				<ExternalLink href='https://liveperson.com'>LivePerson</ExternalLink>. I
-				have interests in web development, reverse engineering, and 3D printing
-			</Text>
 			<SocialLinks />
 		</VStack>
 		<HeroImage />
