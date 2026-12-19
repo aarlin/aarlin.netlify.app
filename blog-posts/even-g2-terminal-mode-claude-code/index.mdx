@@ -137,6 +137,7 @@ even-terminal start --provider claude --host 100.x.x.x
 - **QR scans but nothing connects**: Windows Firewall is probably blocking port `3456`. Allow Node.js through the firewall for the network you're using (Private, or the Tailscale adapter)
 - **Wrong IP in the QR code**: If you have multiple adapters (VPN, WSL, Hyper-V), the CLI might pick the wrong one. Use `--lan` or `-i "Wi-Fi"` / `-i Ethernet`
 - **Session doesn't start**: Run `claude` by itself in the same terminal to make sure Claude Code is installed and logged in
+- **`API Error: 2.1.x not supported`**: Your Claude Code version is too old for the provider. Run `claude update`, then `claude --version`. If the version doesn't change, you have more than one install: run `where claude` and update the one that comes first (`npm i -g @anthropic-ai/claude-code@latest` for an npm install). Restart `even-terminal` afterwards
 - **Still stuck**: Add `--verbose` or `--log-file` and check the logs in `~/.even-terminal/logs`
 
 ## Bonus: different project folders
