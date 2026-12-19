@@ -1,0 +1,150 @@
+---
+title: Claude Code on Even G2 Glasses with Terminal Mode
+date: December 19, 2026
+description: Setting up Even Realities Terminal Mode on Windows to run Claude Code from your G2 glasses
+tags: [Tutorial, AI, Claude Code, Smart Glasses]
+---
+
+## Tutorial
+
+Today we're hooking up Claude Code to the Even Realities G2 glasses.
+
+Even Realities has a feature called **Terminal Mode**. Your coding agent keeps running on your computer,
+and the session gets streamed to your glasses. You can approve actions with a tap on the R1 ring
+and hold to give it a voice instruction, all without going back to your desk.
+
+> So I can go grab coffee while Claude writes my code?
+
+Pretty much. The official docs are short and some flags they mention don't exist in the current CLI,
+so here's what actually worked for me.
+
+**_Disclaimer_**: This is done on a Windows machine with an Even G2 (Type B frame) and the Even Realities app on my phone.
+The phone connects to the PC over Tailscale so it works even off my home Wi-Fi.
+
+## Prerequisites
+
+- Node.js and npm installed
+- Claude Code installed and logged in. Run `claude` once in a terminal to make sure it works
+- Even G2 paired to the Even Realities app on your phone
+- (Optional) [Tailscale](https://tailscale.com/download) installed and signed in on **both** your PC and phone, if you want to connect from outside your local network
+
+## PC configuration
+
+<Badge>1</Badge> Install the Even Terminal CLI globally
+
+```bash
+npm install -g @evenrealities/even-terminal@latest
+```
+
+<Badge>2</Badge> Check the available options
+
+```bash
+even-terminal start --help
+```
+
+   The important ones:
+
+   - `--provider <name>` picks the agent. Use `claude` for Claude Code. Others include `codex`, `cursor-desktop`, `opencode` and `openclaw`
+   - `-d, --cwd <directory>` sets the project folder
+   - `--lan` uses your local network address (the default)
+   - `--tailscale` uses your Tailscale IPv4 address
+   - `-i, --interface <name>` uses the IP of a specific network adapter
+   - `--host <address>` overrides the listen address directly
+   - `--expose <pinggy|bore|ngrok>` starts a public tunnel
+   - `--verbose` prints diagnostic events
+
+   > The landing page mentions `even-terminal --cloud`. That flag does not exist in the current version, you'll get `error: unknown option '--cloud'`
+
+<Badge>3</Badge> Run the setup wizard. It walks you through 4 steps:
+
+   - Default provider
+   - Default project directory (`~` expands to your home folder)
+   - Phone connection method: **Local network**, **Specific network interface**, or **Temporary tunnel**
+   - Phone pairing token, which gets generated and saved to `C:\Users\<you>\.even-terminal\config.json`
+
+## Same Wi-Fi (simplest)
+
+<Badge>4</Badge> If your phone and PC are on the same network, just start the server
+
+```bash
+even-terminal start --provider claude
+```
+
+   It defaults to your LAN address on port `3456`, then prints a QR code. Skip to [Pairing the phone](#pairing-the-phone)
+
+## Different network with Tailscale
+
+This is where I ran into trouble. The wizard kept saying:
+
+```
+Tailscale not ready. Install and sign in on computer and phone
+...
+Tailscale IPv4 unavailable. Install/sign in to Tailscale or use --lan.
+```
+
+even though Tailscale was running and connected on both devices.
+
+The CLI looks up your Tailscale address by calling the `tailscale` command.
+If your terminal was opened **before** installing Tailscale, it won't have it on the PATH, so the lookup fails.
+
+<Badge>5</Badge> Open a **new** terminal and check that it works
+
+```bash
+tailscale ip -4
+```
+
+   If you get a `100.x.x.x` address, rerun the setup there and `--tailscale` should work.
+   If the command isn't recognized, try `"C:\Program Files\Tailscale\tailscale.exe" ip -4`
+
+<Badge>6</Badge> If it still won't detect it, skip the auto lookup and point it at the adapter yourself.
+   Run `ipconfig` and find **Unknown adapter Tailscale** with the `100.x.x.x` IPv4 address. Then use either:
+
+```bash
+even-terminal start --provider claude -i Tailscale
+```
+
+```bash
+even-terminal start --provider claude --host 100.x.x.x
+```
+
+   CLI flags take priority over the saved config (`CLI flags > environment > config file > defaults`), so this overrides whatever the wizard saved.
+
+<Badge>7</Badge> Leave the terminal running. Closing it disconnects the glasses
+
+## Pairing the phone
+
+<Badge>8</Badge> Open the **Even Realities** app on your phone
+
+<Badge>9</Badge> Go to **Settings** and enable **Terminal Mode**
+
+<Badge>10</Badge> Scan the QR code printed in your terminal. If you're using Tailscale, make sure the VPN is **on** on your phone first
+
+<Badge>11</Badge> The app pairs with your PC and starts streaming to the G2
+
+## Using it on the glasses
+
+<Badge>12</Badge> Start a Claude session from Terminal Mode. It runs Claude Code in the project folder you set
+
+<Badge>13</Badge> The session shows up on the glasses' display while it runs
+
+   - **Tap** the ring to approve simple actions
+   - **Tap and hold** to record a short voice instruction
+
+<Badge>14</Badge> Try something harmless first, like _"list the files in this folder"_, to confirm the output streams to the display
+
+## Troubleshooting
+
+- **QR scans but nothing connects**: Windows Firewall is probably blocking port `3456`. Allow Node.js through the firewall for the network you're using (Private, or the Tailscale adapter)
+- **Wrong IP in the QR code**: If you have multiple adapters (VPN, WSL, Hyper-V), the CLI might pick the wrong one. Use `--lan` or `-i "Wi-Fi"` / `-i Ethernet`
+- **Session doesn't start**: Run `claude` by itself in the same terminal to make sure Claude Code is installed and logged in
+- **Still stuck**: Add `--verbose` or `--log-file` and check the logs in `~/.even-terminal/logs`
+
+## Bonus: different project folders
+
+Point it at any project with `-d`:
+
+```bash
+even-terminal start --provider claude -i Tailscale -d C:\Users\<you>\Documents\dev\my-project
+```
+
+That's it. Now go take a walk while Claude does the work.
